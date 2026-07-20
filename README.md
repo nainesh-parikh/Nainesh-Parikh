@@ -1,16 +1,24 @@
-## Hi there 👋
+# Hi, I'm Nainesh 👋  •  ERP → Cloud Data Analytics
 
-<!--
-**nainesh-parikh/Nainesh-Parikh** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+Currently: MSc Business Analytics @ University College Cork (2026-27)  
+Previously: 3.5 yrs Business Systems Analyst @ Flex (Baan/SAP/Dynamics → Infor LN migrations)
 
-Here are some ideas to get you started:
+**What I do**  
+End-to-end ERP data migrations · Supply-chain analytics · BI storytelling  
+Legacy → On-Prem (Informatica) & Legacy → Cloud (Azure/Snowflake/Databricks)
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+## 🛠 Tech I use daily
+`SQL · Python · Power BI · Infor LN · Informatica PowerCenter · SSRS · Azure · AWS · dbt · Snowflake`
+
+## 📌 Featured Projects
+- [flagship] Legacy-to-Infor-LN Migration Suite → ETL + ELT + Control Tower
+- Pharma Cold-Chain Inventory Optimizer (Cork case study)
+- Manufacturing Demand-Sensing Forecast Engine
+- Portfolio Website (Python + FastAPI + static build)
+
+## 📊 GitHub stats + streak (auto badges)
+## 🎓 Certifications
+Oracle Cloud Infrastructure 2025 Foundations, Oracle Certified AI Foundations 2025
+
+## 📫 Reach me
+https://www.linkedin.com/in/nainesh-parikh-a04b741b3/ · Portfolio · naineshparikh2000@gmail.com
