@@ -12,7 +12,7 @@ I am a technology professional with 4+ years of experience across enterprise sys
 
 I am currently pursuing an MSc in Business Analytics at University College Cork, combining my enterprise experience with predictive analytics, cloud data engineering, machine learning and agentic AI.
 
-**Open to Summer 2027 internships in Ireland**, particularly in data and business analytics, ERP and technology consulting, supply chain analytics, data engineering and applied AI.
+**Open to Summer 2027 internships and full-time opportunities after graduation in Ireland**, particularly in data and business analytics, ERP and technology consulting, supply chain analytics, data engineering and applied AI.
 
 ## Industry experience
 
@@ -36,7 +36,9 @@ At Flex, I contributed to global ERP transformation initiatives across EMEA, APA
 
 ## Projects
 
-### Available repositories
+### Available projects
+
+- [Relationship Outreach Assistant](projects/relationship-outreach-assistant) — local-first Python/SQLite workflow for personalized drafts, follow-up reminders, and human-confirmed relationship outcomes. Initial CLI and workflow checks implemented. No automatic messaging.
 
 - [Data Science Internship Projects](https://github.com/nainesh-parikh/LGMVIP-Data_Science) — early-career Python notebooks exploring classification, recommendation systems and computer vision.
 - [Fabric.js Web Project](https://github.com/nainesh-parikh/fabricjsproject.github.io) — an earlier web development project.
@@ -58,6 +60,7 @@ I am developing a new portfolio of independently reproducible enterprise case st
 - **BE Computer Engineering**, Savitribai Phule Pune University
 - Oracle Cloud Infrastructure 2025 Certified Foundations Associate
 - Oracle Certified AI Foundations Associate 2025
+- McKinsey.org Forward — online learning program completion (December 2026; non-accredited professional development)
 
 ## Connect
 
