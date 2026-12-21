@@ -1,24 +1,66 @@
-# Hi, I'm Nainesh 👋  •  ERP → Cloud Data Analytics
+# Nainesh Parikh
 
-Currently: MSc Business Analytics @ University College Cork (2026-27)  
-Previously: 3.5 yrs Business Systems Analyst @ Flex (Baan/SAP/Dynamics → Infor LN migrations)
+**Enterprise Data & Analytics | ERP Transformation | Supply Chain Intelligence | Applied AI**
 
-**What I do**  
-End-to-end ERP data migrations · Supply-chain analytics · BI storytelling  
-Legacy → On-Prem (Informatica) & Legacy → Cloud (Azure/Snowflake/Databricks)
+Cork, Ireland · MSc Business Analytics at University College Cork (2026–2027) · Ex-Flex
 
-## 🛠 Tech I use daily
-`SQL · Python · Power BI · Infor LN · Informatica PowerCenter · SSRS · Azure · AWS · dbt · Snowflake`
+[LinkedIn](https://www.linkedin.com/in/naineshparikh15/) · [Contact](mailto:naineshparikh2000@gmail.com)
 
-## 📌 Featured Projects
-- [flagship] Legacy-to-Infor-LN Migration Suite → ETL + ELT + Control Tower
-- Pharma Cold-Chain Inventory Optimizer (Cork case study)
-- Manufacturing Demand-Sensing Forecast Engine
-- Portfolio Website (Python + FastAPI + static build)
+## About me
 
-## 📊 GitHub stats + streak (auto badges)
-## 🎓 Certifications
-Oracle Cloud Infrastructure 2025 Foundations, Oracle Certified AI Foundations 2025
+I am a technology professional with 4+ years of experience across enterprise systems, analytics and software development, including 3 years and 8 months at Flex. I specialize in ERP data migration, ETL, data quality, supply chain analytics and business intelligence.
 
-## 📫 Reach me
-https://www.linkedin.com/in/nainesh-parikh-a04b741b3/ · Portfolio · naineshparikh2000@gmail.com
+I am currently pursuing an MSc in Business Analytics at University College Cork, combining my enterprise experience with predictive analytics, cloud data engineering, machine learning and agentic AI.
+
+**Open to Summer 2027 internships in Ireland**, particularly in data and business analytics, ERP and technology consulting, supply chain analytics, data engineering and applied AI.
+
+## Industry experience
+
+At Flex, I contributed to global ERP transformation initiatives across EMEA, APAC and the Americas.
+
+- Supported Infor LN migrations across 4+ international sites.
+- Reduced post-migration reconciliation effort by approximately 40%, saving 10–12 hours per week.
+- Built executive-facing migration dashboards and centralized issue-tracking solutions.
+- Authored 50+ transformation specifications and reconciliation rules.
+- Collaborated with functional consultants and business stakeholders across procurement, inventory and order management.
+
+## Technical toolkit
+
+| Domain | Tools and capabilities |
+| --- | --- |
+| Data engineering | SQL, Python, ETL, data migration, data validation, Informatica PowerCenter, Oracle Database, MySQL |
+| Business intelligence | Power BI, Tableau, Snowflake, dashboard design, KPI reporting |
+| Enterprise systems | Infor LN, Baan, ERP transformation, supply chain processes |
+| Applied AI and analytics | Predictive analytics, machine learning, intelligent automation, agentic AI (current focus) |
+| Delivery | Jira, Confluence, SharePoint, stakeholder collaboration, migration cutover and hypercare |
+
+## Projects
+
+### Available repositories
+
+- [Data Science Internship Projects](https://github.com/nainesh-parikh/LGMVIP-Data_Science) — early-career Python notebooks exploring classification, recommendation systems and computer vision.
+- [Fabric.js Web Project](https://github.com/nainesh-parikh/fabricjsproject.github.io) — an earlier web development project.
+
+### Planned portfolio projects
+
+I am developing a new portfolio of independently reproducible enterprise case studies. The following projects are planned; repository and demo links will be added when each is ready.
+
+| Project | Focus |
+| --- | --- |
+| ERP Data Migration & Quality Platform | Synthetic ERP data, automated reconciliation, ETL and validation |
+| Global Migration Control Tower | BI dashboards, migration status, SLA tracking and operational risks |
+| Enterprise Agentic AI Assistant | Evidence-based data-quality investigation and operational recommendations |
+| Supply Chain Intelligence | Demand forecasting, inventory analytics and decision support |
+
+## Education and certifications
+
+- **MSc Business Analytics**, University College Cork — expected September 2027
+- **BE Computer Engineering**, Savitribai Phule Pune University
+- Oracle Cloud Infrastructure 2025 Certified Foundations Associate
+- Oracle Certified AI Foundations Associate 2025
+
+## Connect
+
+I am interested in collaborating on enterprise data, AI, ERP modernization and meaningful analytics projects.
+
+[Connect on LinkedIn](https://www.linkedin.com/in/naineshparikh15/)
