@@ -38,6 +38,8 @@ At Flex, I contributed to global ERP transformation initiatives across EMEA, APA
 
 ### Available projects
 
+- [ERP Data Migration & Quality Platform](projects/erp-data-migration) — foundation available: reproducible synthetic inventory, intentionally injected data-quality defects, a ground-truth issue manifest, and automated tests. ETL, reconciliation, BI and AI extensions are planned.
+
 - [Relationship Outreach Assistant](projects/relationship-outreach-assistant) — local-first Python/SQLite workflow for personalized drafts, follow-up reminders, and human-confirmed relationship outcomes. Initial CLI and workflow checks implemented. No automatic messaging.
 
 - [Data Science Internship Projects](https://github.com/nainesh-parikh/LGMVIP-Data_Science) — early-career Python notebooks exploring classification, recommendation systems and computer vision.
@@ -49,7 +51,6 @@ I am developing a new portfolio of independently reproducible enterprise case st
 
 | Project | Focus |
 | --- | --- |
-| ERP Data Migration & Quality Platform | Synthetic ERP data, automated reconciliation, ETL and validation |
 | Global Migration Control Tower | BI dashboards, migration status, SLA tracking and operational risks |
 | Enterprise Agentic AI Assistant | Evidence-based data-quality investigation and operational recommendations |
 | Supply Chain Intelligence | Demand forecasting, inventory analytics and decision support |
