@@ -1,10 +1,11 @@
 # ERP Data Migration & Quality Platform
 
-**Status: synthetic data generator and SQL validation implemented (23 December 2026).**
+**Status: synthetic data, SQL validation, simulated target loading and reconciliation implemented (24 December 2026).**
 
 An independent, synthetic-data case study for manufacturing ERP inventory migration.
-The business goal is to detect and quantify migration defects before target
-loading, reconciliation, monitoring and business intelligence. It does not contain
+The business goal is to detect and quarantine migration defects, load eligible
+rows into a simulated target schema, and reconcile quantities and valuations
+before developing monitoring and business intelligence. It does not contain
 Flex records, proprietary mappings, internal code, or live ERP connectivity.
 
 ## Day 1: reproducible test data
@@ -99,12 +100,90 @@ controlled synthetic evidence, not a claim about real-world detection accuracy.
 Tests also cover overlapping exceptions, multiple duplicates, clean and empty
 input, malformed data, repeatability and output overwrite protection.
 
+## Day 3: simulated ERP migration and reconciliation
+
+From the repository root, after generating the fixtures above:
+
+```bash
+python projects/erp-data-migration/migrate_inventory.py --input /tmp/erp-inventory-100k/legacy_inventory.csv --output-dir /tmp/erp-migration-100k
+python -m unittest discover -s projects/erp-data-migration/tests -v
+```
+
+The migration reuses the Day 2 SQL rules directly on the legacy CSV, not the
+test oracle or a previously exported exception report. The [migration SQL](sql/migration.sql)
+defines a source financial staging table, a quarantine population, an
+explicit target schema, a target mapping and site-level reconciliation
+views. Eligible rows are inserted into an in-memory SQLite target table;
+quarantined records are retained for review, not repaired.
+
+| Legacy field | Simulated target field |
+| --- | --- |
+| `record_id` | `inventory_id` (unique) |
+| `site_code` | `plant_code` |
+| `warehouse_code` | `storage_location` |
+| `item_code` | `sku` |
+| `quantity_on_hand` | `on_hand_units` |
+| `unit_cost_eur` | `unit_cost_cents` (exact integer conversion) |
+| Quantity × unit cost | `stock_value_cents` |
+| `uom`, `last_updated` | `stock_uom`, `source_last_updated` |
+
+Both populations retain the source data-row ordinal for traceability. The CLI
+produces four deterministic artifacts (generated locally, not committed):
+
+- `target_inventory.csv`: mapped rows loaded into the simulated target.
+- `quarantine_inventory.csv`: one entry per rejected source row, with source
+  fields, financial values and all failed rules in a semicolon-separated list.
+- `site_reconciliation.csv`: source, target and quarantine counts, signed
+  quantities and stock valuations in EUR cents, plus three variance columns.
+- `migration_summary.json`: the same reconciliation totals across sites.
+
+### Financial and migration controls
+
+For record count, signed stock quantity and stock valuation separately:
+
+```text
+As-received source = Simulated target + Quarantine
+Variance = Source - Target - Quarantine = 0
+```
+
+This includes erroneous quantities and duplicate values **as received** in the
+source; the quarantine is not a financial adjustment or certified inventory.
+The pipeline validates all unit costs (nonnegative decimal EUR, up to two
+decimal places), calculates quantities and valuations using exact integer
+arithmetic and rejects inputs that could overflow SQLite's integer aggregates.
+Malformed costs fail the whole batch even for rows already flagged by a
+data-quality rule. There is no silent rounding or defaulting to zero.
+It fails on any site-level or total imbalance, and also compares every
+mapped target field with eligible staging rows in both directions to catch
+offsetting errors that totals alone might hide. Reports are written only after
+these checks pass. Use a fresh output directory for each run.
+
+### Verified run (seed 42, 100,000 clean baseline rows)
+
+| Measure | As-received source | Simulated target | Quarantine | Variance |
+| --- | ---: | ---: | ---: | ---: |
+| Rows | 101,000 | 98,000 | 3,000 | 0 |
+| Signed units | 250,216,368 | 245,190,576 | 5,025,792 | 0 |
+| Stock value (EUR cents) | 30,983,680,411,556 | 30,355,480,506,439 | 628,199,905,117 | 0 |
+
+All four synthetic sites reconcile exactly. These amounts are deliberately
+fictional fixture values, not actual inventory, savings, employer results,
+or a measurement of production-scale financial exposure. Zero variance is
+a partition consistency check, not proof that all underlying stock is valid.
+
+Tests independently compare the exact target and quarantine fields and site
+totals to the generated test oracle at 1,000 and 100,000 baseline rows. They
+also cover overlapping rules, bad costs, integer overflow, empty/clean/all-
+rejected batches, deliberately tampered target records, repeatability and
+overwrite protection. No external ERP connection, master-data validation,
+general-ledger posting or actual production cutover is performed. The toy
+field mapping is fixed, not a configurable enterprise mapping framework.
+
 ## Next milestones (planned, not implemented)
 
-1. Configurable field mappings, target loading and reconciliation of counts,
-   quantities and stock valuation.
-2. Migration monitoring, repeatable pipeline execution and BI reporting.
-3. Evidence-based AI-assisted exception investigation with human review.
+1. Migration monitoring and BI reporting using the reconciliation artifacts.
+2. Evidence-based AI-assisted exception investigation with human review.
+3. Recruiter-facing portfolio case study.
 
 This is a fictional simulation, not an actual migration, commercial product,
 or claim about an employer's results. The implementation and tests were
