@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>ERP Migration Control Centre | Inventory Migration</title>
+  <style>
+    :root{color-scheme:light;--ink:#172b3b;--muted:#526574;--line:#dce4e9;--success:#08775f;--warning:#a65917;--paper:#f0f4f6;--navy:#132d3d}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--paper);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink)}
+    header{background:var(--navy);color:white;padding:2rem max(1.25rem,calc((100vw - 1200px)/2));border-bottom:4px solid #45c7a7}
+    header p{color:#d0e0e6;margin:.5rem 0 0;max-width:760px}
+    .eyebrow{font-weight:650;letter-spacing:.08em;text-transform:uppercase;font-size:.73rem;color:#79e3c9}
+    h1{font-size:clamp(1.6rem,4vw,2.4rem);line-height:1.15;margin:.45rem 0}
+    h2{font-size:1.1rem;margin:0 0 .4rem}
+    p{margin:.5rem 0}
+    main,footer{max-width:1240px;margin:auto;padding:1.2rem}
+    .section-heading{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:.75rem}
+    .subtle,small{color:var(--muted)}
+    .status{font-size:.82rem;font-weight:650;background:#e6f4f0;border:1px solid #b5dcd1;color:#075b49;padding:.4rem .8rem;border-radius:20px}
+    .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem;margin-bottom:.8rem}
+    .tile,.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:1.15rem;min-width:0}
+    .tile{border-top:3px solid #74909d}
+    .tile.accept{border-top-color:var(--success)} .tile.reject{border-top-color:var(--warning)}
+    .tile .metric{display:block;color:var(--muted);font-size:.85rem;font-weight:650}
+    .tile strong{display:block;font-size:clamp(1.4rem,3vw,2rem);font-variant-numeric:tabular-nums;line-height:1.2;margin:.4rem 0;overflow-wrap:anywhere}
+    .tile.accept strong,.ok{color:var(--success)} .tile.reject strong{color:var(--warning)}
+    .panel{margin:0 0 .9rem}
+    .split{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:.9rem}
+    .split>section{min-width:0}
+    .track{height:9px;background:#e1e9ed;border-radius:10px;overflow:hidden;margin:.5rem 0}
+    .fill{height:100%;border-radius:10px}
+    .accepted{background:#08775f}.quarantined{background:#b56e29}
+    .issue{margin:1rem 0}
+    .issue-label{display:flex;align-items:baseline;justify-content:space-between;gap:.75rem}
+    .issue-label strong{white-space:nowrap;font-variant-numeric:tabular-nums}
+    .issue-label small{font-weight:400}
+    .table-scroll{overflow-x:auto;max-width:100%;margin-top:.7rem;outline-offset:3px}
+    table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+    th,td{font-size:.83rem;text-align:right;white-space:nowrap;padding:.7rem .75rem;border-bottom:1px solid var(--line)}
+    thead th{background:#f0f5f7;color:#415969;font-weight:650;vertical-align:bottom}
+    tbody th,thead th:first-child{text-align:left}
+    tbody th{font-weight:600;white-space:normal;overflow-wrap:anywhere}
+    tbody tr:last-child>*{border-bottom:0}
+    .rate{min-width:76px;text-align:right}
+    .rate .track{height:5px;margin:3px 0 0}
+    .ok{font-weight:650}
+    summary{font-weight:650;cursor:pointer;padding:.2rem 0}
+    summary:focus-visible,.table-scroll:focus-visible{outline:2px solid #08775f}
+    .note{font-size:.82rem;color:var(--muted);margin:.65rem 0 0}
+    footer{font-size:.8rem;color:var(--muted);border-top:1px solid var(--line)}
+    @media(max-width:900px){.split{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:420px){main,footer{padding:.8rem}.tile,.panel{padding:.85rem}.tile strong{font-size:1.35rem}.issue-label{flex-wrap:wrap;gap:.2rem}}
+    @media print{body{background:white}header{background:white;color:var(--ink);padding:1rem 0}header p,.eyebrow{color:var(--muted)}main,footer{padding:0}.split{display:block}.tile,.panel{break-inside:avoid}.table-scroll{overflow:visible}th,td{white-space:normal;font-size:9pt;padding:4px}.track,.fill{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="eyebrow">Portfolio case study · Synthetic data simulation</div>
+    <h1>ERP Migration Control Centre</h1>
+    <p>Inventory load performance, quarantine analysis and reconciliation controls across simulated manufacturing sites.</p>
+  </header>
+  <main>
+    <div class="section-heading">
+      <div><h2>Batch overview</h2><p class="subtle">$status_note</p></div>
+      <span class="status">Reconciliation: $status</span>
+    </div>
+    <div class="kpis">
+      <section class="tile"><span class="metric">As-received source</span><strong>$source</strong><small>Inventory records</small></section>
+      <section class="tile accept"><span class="metric">Loaded to target</span><strong>$target</strong><small>$load_rate of source rows</small></section>
+      <section class="tile reject"><span class="metric">Quarantined</span><strong>$rejected</strong><small>$reject_rate of source rows</small></section>
+      <section class="tile"><span class="metric">Manufacturing sites</span><strong>$site_count</strong><small>Simulated sites</small></section>
+    </div>
+    <section class="panel">
+      <div class="section-heading"><h2>Load rate</h2><strong>$load_rate</strong></div>
+      $overview_bar
+      <p class="note">Loaded rows ÷ all as-received rows; rounded to two decimals. An empty batch has no meaningful load rate.</p>
+    </section>
+    <div class="split">
+      <section class="panel">
+        <h2>Site performance</h2>
+        <p class="subtle">Record disposition by plant; counts include quarantined source rows.</p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Site-level record counts">
+          <table>
+            <thead><tr><th scope="col">Plant</th><th scope="col">Source</th><th scope="col">Loaded</th><th scope="col">Quarantine</th><th scope="col">Load rate</th><th scope="col">Balance</th></tr></thead>
+            <tbody>$site_rows</tbody>
+          </table>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>Exception breakdown</h2>
+        <p class="subtle"><strong>$occurrences</strong> rule failures across $rejected distinct quarantined rows.</p>
+        $issue_rows
+        <p class="note">Percentages use quarantined rows as the denominator. A row can fail multiple rules; therefore percentages may sum to more than 100%.</p>
+      </section>
+    </div>
+    <section class="panel">
+      <h2>Batch reconciliation</h2>
+      <p class="subtle">As-received source − simulated target − quarantine = variance.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Batch reconciliation totals">
+        <table>
+          <thead><tr><th scope="col">Measure</th><th scope="col">Source</th><th scope="col">Target</th><th scope="col">Quarantine</th><th scope="col">Variance</th></tr></thead>
+          <tbody>$reconciliation_rows</tbody>
+        </table>
+      </div>
+      <p class="note">Stock valuation is displayed in EUR from exact integer cents; quantities and quarantined amounts are signed and reflect source defects as received.</p>
+    </section>
+    <section class="panel">
+      <details>
+        <summary>Site-level quantity and valuation controls</summary>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Site-level finance reconciliation">
+          <table>
+            <thead><tr><th scope="col">Plant</th><th scope="col">Measure</th><th scope="col">Source</th><th scope="col">Target</th><th scope="col">Quarantine</th><th scope="col">Variance</th></tr></thead>
+            <tbody>$finance_rows</tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+    <section class="panel">
+      <details>
+        <summary>Interpretation and limitations</summary>
+        <p>The report checks that batch totals match site totals and that quarantined counts, signed units and stock values agree with the site reconciliation. It rejects inconsistent reports rather than presenting them as balanced.</p>
+        <p>Zero variance is evidence of consistent partitioning, not certified inventory accuracy or production cutover readiness. This dashboard does not independently reload the original source or target CSV, validate master data or identify every possible ERP defect. The financial amounts are fictional, not business savings or employer results.</p>
+        <p>All data is generated for an independent portfolio simulation. No external services, employer records or live ERP connection are used.</p>
+      </details>
+    </section>
+  </main>
+  <footer>ERP Data Migration &amp; Quality Platform · Standalone HTML report · Synthetic portfolio evidence</footer>
+</body>
+</html>

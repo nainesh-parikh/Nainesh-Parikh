@@ -1,11 +1,11 @@
 # ERP Data Migration & Quality Platform
 
-**Status: synthetic data, SQL validation, simulated target loading and reconciliation implemented (24 December 2026).**
+**Status: synthetic data, SQL validation, simulated target loading, reconciliation and standalone BI dashboard implemented (25 December 2026).**
 
 An independent, synthetic-data case study for manufacturing ERP inventory migration.
 The business goal is to detect and quarantine migration defects, load eligible
-rows into a simulated target schema, and reconcile quantities and valuations
-before developing monitoring and business intelligence. It does not contain
+rows into a simulated target schema, reconcile quantities and valuations,
+and present their status in an offline management dashboard. It does not contain
 Flex records, proprietary mappings, internal code, or live ERP connectivity.
 
 ## Day 1: reproducible test data
@@ -179,9 +179,63 @@ overwrite protection. No external ERP connection, master-data validation,
 general-ledger posting or actual production cutover is performed. The toy
 field mapping is fixed, not a configurable enterprise mapping framework.
 
+## Day 4: migration control dashboard
+
+Generate a standalone HTML dashboard from the Day 3 report directory:
+
+```bash
+python projects/erp-data-migration/build_dashboard.py --reports-dir /tmp/erp-migration-100k --output /tmp/erp-dashboard-100k.html
+python -m unittest discover -s projects/erp-data-migration/tests -v
+```
+
+Open the new HTML file in a browser. No server, network access, JavaScript,
+external libraries or Power BI installation are required. The dashboard uses
+three report artifacts: `migration_summary.json`, `site_reconciliation.csv`
+and `quarantine_inventory.csv`. The output is not committed; regenerate it
+locally using the commands above. Choose a new output filename for each run.
+
+| Management question | Metric / control |
+| --- | --- |
+| How much inventory was loaded? | Source, target and quarantine counts; load rate = target / source |
+| Which sites need investigation? | Site-level counts, load rates and reconciliation status |
+| What caused quarantine? | Counts by rule, plus rule failures vs distinct rejected records |
+| Do records and financial totals reconcile? | Source, target, quarantine and variance for rows, signed units and exact EUR values, including expandable site detail |
+
+The report corroborates the summary against all site totals and reconstructs
+quarantine counts, signed units and stock valuations by site from the
+quarantine CSV. It validates schemas, unique source ordinals, known issue
+codes, monetary arithmetic and all reported partition variances; it refuses
+inconsistent reports and existing output files. Site labels are HTML-escaped
+and monetary displays use exact integer cents, not floating-point conversion.
+
+### Reproducible dashboard results (seed 42)
+
+| KPI | 1,000 clean baseline | 100,000 clean baseline |
+| --- | ---: | ---: |
+| Incoming records | 1,010 | 101,000 |
+| Loaded records | 980 | 98,000 |
+| Quarantined records | 30 | 3,000 |
+| Load rate | 97.03% | 97.03% |
+| Quarantine rule failures | 30 | 3,000 |
+| Sites with nonzero reported reconciliation variance | 0 | 0 |
+
+Rule-failure counts may exceed rejected-row counts when multiple rules apply
+to the same record; the exception bars use quarantined rows as their
+denominator. An empty batch shows load rate as N/A. Tests cover both fixture
+scales, overlapping reasons, empty and all-rejected inputs, malformed or
+inconsistent reports, signed valuations, deterministic output, escaping and
+overwrite protection.
+
+This is a portable BI-style HTML report, not a native Power BI dashboard.
+It checks consistency of the three report artifacts, not every underlying
+source/target field or migration readiness. Zero variance is not proof of
+real inventory accuracy. Amounts are fictional and not employer results,
+savings or certified financial exposure. The report is intentionally offline
+and displays aggregates rather than raw inventory record IDs.
+
 ## Next milestones (planned, not implemented)
 
-1. Migration monitoring and BI reporting using the reconciliation artifacts.
+1. Power BI-ready semantic-model inputs and documented KPI measures.
 2. Evidence-based AI-assisted exception investigation with human review.
 3. Recruiter-facing portfolio case study.
 
