@@ -1,11 +1,11 @@
 # ERP Data Migration & Quality Platform
 
-**Status: synthetic data, SQL validation, simulated target loading, reconciliation and standalone BI dashboard implemented (25 December 2026).**
+**Status: synthetic data, SQL validation, simulated target loading, reconciliation, standalone BI dashboard and Power BI-ready model export implemented (26 December 2026).**
 
 An independent, synthetic-data case study for manufacturing ERP inventory migration.
 The business goal is to detect and quarantine migration defects, load eligible
 rows into a simulated target schema, reconcile quantities and valuations,
-and present their status in an offline management dashboard. It does not contain
+and present their status in an offline management dashboard and BI-ready analytical model. It does not contain
 Flex records, proprietary mappings, internal code, or live ERP connectivity.
 
 ## Day 1: reproducible test data
@@ -233,11 +233,50 @@ real inventory accuracy. Amounts are fictional and not employer results,
 savings or certified financial exposure. The report is intentionally offline
 and displays aggregates rather than raw inventory record IDs.
 
+## Day 5: Power BI-ready analytical model
+
+Export four relational CSV tables from the completed Day 3 report folder:
+
+```bash
+python projects/erp-data-migration/export_bi_model.py --reports-dir /tmp/erp-migration-100k --output-dir /tmp/erp-bi-model-100k
+python -m unittest discover -s projects/erp-data-migration/tests -v
+```
+
+Choose a fresh output directory. The exporter validates the three
+dashboard input artifacts before writing the four tables.
+
+| CSV | Purpose |
+| --- | --- |
+| `dim_site.csv` | Unique snapshot site keys, plant codes and labels |
+| `dim_rule.csv` | Supported data-quality rule codes and labels |
+| `fact_migration.csv` | Site-level migration counts, signed units, EUR cents and variances |
+| `fact_exceptions.csv` | Rule occurrences by site, including zero counts |
+
+See the [Power BI model and KPI guide](powerbi/model.md) for table grain,
+import types, single-direction relationships, proposed DAX measures, report
+layout and interactive acceptance checks. Site keys are run-local; use one
+completed migration snapshot at a time. Both fact tables share the site
+dimension, while the rule dimension filters only exceptions. Counts of
+rule occurrences are not counts of distinct rejected records.
+
+The 100,000-baseline reproducible fixture yields four site dimension rows,
+three rule dimension rows, four migration fact rows and twelve site-rule
+fact rows. It retains 101,000 source, 98,000 loaded and 3,000 quarantined
+records, 97.03% load rate and zero row, quantity and cent variance. The test
+suite independently compares site-level metrics and exception counts against
+the fixture oracle at both baseline sizes, including overlapping rules,
+signed quantities, empty or fully rejected batches and malformed reports.
+
+Generated CSVs are not committed. This is a validated Python export and
+documented model design, not an installed Power BI model or PBIX. The DAX,
+relationships and visuals require validation in Power BI Desktop. No
+proprietary employer data or production results are included.
+
 ## Next milestones (planned, not implemented)
 
-1. Power BI-ready semantic-model inputs and documented KPI measures.
-2. Evidence-based AI-assisted exception investigation with human review.
-3. Recruiter-facing portfolio case study.
+1. Evidence-based AI-assisted exception investigation with human review.
+2. Recruiter-facing portfolio case study.
+3. Interactive Power BI Desktop import and report validation.
 
 This is a fictional simulation, not an actual migration, commercial product,
 or claim about an employer's results. The implementation and tests were
