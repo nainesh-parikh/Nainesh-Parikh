@@ -1,6 +1,6 @@
 # ERP Data Migration & Quality Platform
 
-**Status: synthetic data, SQL validation, simulated target loading, reconciliation, standalone BI dashboard and Power BI-ready model export implemented (26 December 2026).**
+**Status: synthetic data, SQL validation, simulated target loading, reconciliation, standalone BI dashboard, Power BI-ready model export and exception triage implemented (27 December 2026).**
 
 An independent, synthetic-data case study for manufacturing ERP inventory migration.
 The business goal is to detect and quarantine migration defects, load eligible
@@ -271,6 +271,38 @@ Generated CSVs are not committed. This is a validated Python export and
 documented model design, not an installed Power BI model or PBIX. The DAX,
 relationships and visuals require validation in Power BI Desktop. No
 proprietary employer data or production results are included.
+
+## Day 6 (part 1): prioritized exception review
+
+Create a deterministic human-review queue from an already reconciled migration:
+
+```bash
+python projects/erp-data-migration/prioritize_exceptions.py --reports-dir /tmp/erp-migration-100k --output /tmp/erp-exception-queue.csv
+python -m unittest discover -s projects/erp-data-migration/tests -v
+```
+
+The queue has exactly one row per quarantined source ordinal, preserving
+its site, all reported rule codes, and signed and absolute synthetic inventory
+value in EUR cents. The ranking policy is deliberately transparent:
+
+1. More distinct failed rules first (multi-rule rows before single-rule rows).
+2. Larger absolute stock value first within equal rule counts.
+3. Ascending source ordinal resolves ties reproducibly.
+
+This is an illustrative review policy, not a financial risk model: a signed
+negative value stays negative, absolute value is a sorting proxy rather than
+a loss forecast, and priority never authorizes repair, loading or release.
+Someone reviewing a real migration would need verified operational priorities
+and business-owner approval. The tool validates one completed snapshot of
+the three existing report artifacts before writing a fresh output; it does not
+recheck the original input or target. It does not disclose record IDs in the
+queue, and generated CSVs remain local. The JSON CLI summary distinguishes
+distinct quarantined rows, rule occurrences and single/multi-rule counts.
+
+The seed-42 100,000-baseline fixture produces 3,000 queue rows, all single-rule
+by construction, with 1,000 occurrences of each supported rule. Overlapping
+rules, empty/clean and all-rejected runs, deterministic order, negative
+valuations, malformed reports and overwrite protection are tested separately.
 
 ## Next milestones (planned, not implemented)
 
