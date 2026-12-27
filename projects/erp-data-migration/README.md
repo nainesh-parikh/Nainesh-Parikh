@@ -1,6 +1,6 @@
 # ERP Data Migration & Quality Platform
 
-**Status: synthetic data, SQL validation, simulated target loading, reconciliation, standalone BI dashboard, Power BI-ready model export and exception triage implemented (27 December 2026).**
+**Status: synthetic data, SQL validation, simulated target loading, reconciliation, standalone BI dashboard, Power BI-ready model export, exception triage and bounded rule-evidence retrieval implemented (27 December 2026).**
 
 An independent, synthetic-data case study for manufacturing ERP inventory migration.
 The business goal is to detect and quarantine migration defects, load eligible
@@ -304,9 +304,42 @@ by construction, with 1,000 occurrences of each supported rule. Overlapping
 rules, empty/clean and all-rejected runs, deterministic order, negative
 valuations, malformed reports and overwrite protection are tested separately.
 
+## Day 6 (part 2): evidence-grounded exception investigation
+
+Retrieve the locally documented rules and human-review guidance:
+
+```bash
+python projects/erp-data-migration/retrieve_exception_evidence.py --query "How should I investigate missing item code?"
+python projects/erp-data-migration/retrieve_exception_evidence.py --query "DUPLICATE_RECORD;NEGATIVE_QUANTITY"
+python -m unittest discover -s projects/erp-data-migration/tests -v
+```
+
+[The versioned exception playbook](knowledge/exception_playbook.json) covers all
+three existing SQL rules and references the [validation source](sql/validation.sql).
+Each result returns a rule code, source, rule definition and suggested
+human-review steps. The rule definitions describe the implemented toy
+validation model; the review steps are illustrative proposals rather than
+authoritative SAP/Oracle documentation or employer policy.
+
+The module matches exact codes and aliases (including combinations copied
+from the triage queue), with a deliberately bounded set of natural-language
+review-question patterns. It returns explicit JSON `unsupported` with no
+evidence and exit status 2 when the complete question cannot be matched.
+It validates the schema, all supported codes and alias ambiguity, rejecting
+unknown or malformed playbook entries.
+
+This is deterministic local retrieval, not a RAG/LLM deployment, semantic
+search, autonomous agent, actual record investigation or repair. It uses no
+network, API credentials, raw employer records or third-party models and
+does not alter quarantine or migration reports. A later grounded assistant
+could consume this versioned evidence, with additional tests and human
+authorization before any operational action. The supported grammar is
+intentionally narrow (e.g. "what is", "explain", "how do I review"),
+not a general natural-language understanding system.
+
 ## Next milestones (planned, not implemented)
 
-1. Evidence-based AI-assisted exception investigation with human review.
+1. Broader grounded AI-assisted exception investigation with human review, retrieval evaluation and guardrails beyond the deterministic baseline.
 2. Recruiter-facing portfolio case study.
 3. Interactive Power BI Desktop import and report validation.
 

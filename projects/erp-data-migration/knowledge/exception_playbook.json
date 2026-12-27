@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "scope": "Synthetic ERP inventory validation; human review only",
+  "rules": [
+    {
+      "rule_code": "MISSING_ITEM_CODE",
+      "aliases": ["missing item code", "blank item code", "missing sku", "blank sku"],
+      "source": "sql/validation.sql#inventory_exceptions",
+      "rule_definition": "The staged item_code is empty after SQL trimming spaces, tabs, line feeds and carriage returns.",
+      "review_steps": [
+        "Locate the quarantined source ordinal in the completed migration report.",
+        "Check the approved synthetic item-master mapping and confirm the intended identifier with a data owner.",
+        "Document any proposed correction and re-run validation in a new batch after human approval; do not infer a replacement SKU."
+      ]
+    },
+    {
+      "rule_code": "NEGATIVE_QUANTITY",
+      "aliases": ["negative quantity", "negative stock", "negative inventory", "negative on hand"],
+      "source": "sql/validation.sql#inventory_exceptions",
+      "rule_definition": "The staged integer quantity_on_hand is less than zero. This toy model treats negative stock as invalid.",
+      "review_steps": [
+        "Check the reported signed quantity and source stock position.",
+        "Investigate transaction timing, source-system adjustments and whether negative stock is permitted by the governing real-world policy.",
+        "Keep the row quarantined; obtain owner approval before any correction and re-run validation. Do not silently clamp the value to zero."
+      ]
+    },
+    {
+      "rule_code": "DUPLICATE_RECORD",
+      "aliases": ["duplicate record", "duplicate records", "duplicate inventory", "duplicate record id"],
+      "source": "sql/validation.sql#inventory_exceptions",
+      "rule_definition": "For a shared record_id, each occurrence after the first in ascending source_row_number order is flagged.",
+      "review_steps": [
+        "Compare the quarantined source ordinal with the earlier occurrence of the same record identifier.",
+        "Check whether the duplication reflects a replay, distinct legitimate stock position, or identifier collision.",
+        "Record the proposed disposition and seek approval before changing identifiers or excluding a record; re-run validation rather than auto-deduplicating."
+      ]
+    }
+  ]
+}
