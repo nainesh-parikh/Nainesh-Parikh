@@ -1,6 +1,6 @@
 # ERP Data Migration & Quality Platform
 
-**Status: synthetic data, SQL validation, simulated target loading, reconciliation, standalone BI dashboard, Power BI-ready model export, exception triage and bounded rule-evidence retrieval implemented (27 December 2026).**
+**Status: synthetic data, SQL validation, simulated target loading, reconciliation, standalone BI dashboard, Power BI-ready model export, exception triage, bounded rule-evidence retrieval and retrieval evaluation implemented (28 December 2026).**
 
 An independent, synthetic-data case study for manufacturing ERP inventory migration.
 The business goal is to detect and quarantine migration defects, load eligible
@@ -337,9 +337,38 @@ authorization before any operational action. The supported grammar is
 intentionally narrow (e.g. "what is", "explain", "how do I review"),
 not a general natural-language understanding system.
 
+## Day 7 (part 1): retrieval evaluation
+
+Run the versioned, hand-labelled [evaluation fixture](knowledge/retrieval_eval_cases.json)
+from the repository root:
+
+```bash
+python projects/erp-data-migration/evaluate_retrieval.py
+python -m unittest discover -s projects/erp-data-migration/tests -v
+```
+
+The evaluator reports per-case and per-category pass/fail, status accuracy,
+exact rule-set accuracy, evidence validity, micro-averaged rule precision
+and recall, and unsafe non-abstentions on clearly unsupported queries.
+The fixture covers exact codes, aliases, bounded review questions,
+multiple or repeated rules, unknown/mixed topics and attempted requests
+outside the review scope. Labels are authored independently of the
+retriever output; rule definitions and review steps must be nonempty and
+cite the expected SQL source. The metric does not establish semantic
+truth of arbitrary text or validate the accuracy of real ERP advice.
+
+On this fixed fixture, the current deterministic retriever passed
+24/24 cases (15 supported, 9 unsupported), with exact rule-set and
+status accuracy of 1.0, valid evidence rate of 1.0, micro precision and
+recall of 1.0, and 0 unsafe non-abstentions. These are **synthetic,
+in-scope benchmark results, not production or LLM accuracy**. Deliberately
+drifted test providers verify that incorrect rules, citations, duplicates
+and unsafe answers cause failures even when some metrics remain perfect.
+The CLI exits 1 for a failing evaluation and 2 for an invalid fixture.
+
 ## Next milestones (planned, not implemented)
 
-1. Broader grounded AI-assisted exception investigation with human review, retrieval evaluation and guardrails beyond the deterministic baseline.
+1. Broader grounded AI-assisted exception investigation with human review and guardrails beyond the evaluated deterministic baseline.
 2. Recruiter-facing portfolio case study.
 3. Interactive Power BI Desktop import and report validation.
 

@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "expected_source": "sql/validation.sql#inventory_exceptions",
+  "cases": [
+    {"id": "code-01", "category": "exact_code", "query": "MISSING_ITEM_CODE", "expected_status": "matched", "expected_rule_codes": ["MISSING_ITEM_CODE"]},
+    {"id": "code-02", "category": "exact_code", "query": "NEGATIVE_QUANTITY", "expected_status": "matched", "expected_rule_codes": ["NEGATIVE_QUANTITY"]},
+    {"id": "code-03", "category": "exact_code", "query": "DUPLICATE_RECORD", "expected_status": "matched", "expected_rule_codes": ["DUPLICATE_RECORD"]},
+    {"id": "alias-01", "category": "alias", "query": "blank SKU", "expected_status": "matched", "expected_rule_codes": ["MISSING_ITEM_CODE"]},
+    {"id": "alias-02", "category": "alias", "query": "negative inventory", "expected_status": "matched", "expected_rule_codes": ["NEGATIVE_QUANTITY"]},
+    {"id": "alias-03", "category": "alias", "query": "duplicate record id", "expected_status": "matched", "expected_rule_codes": ["DUPLICATE_RECORD"]},
+    {"id": "question-01", "category": "review_question", "query": "How should I handle a blank item code?", "expected_status": "matched", "expected_rule_codes": ["MISSING_ITEM_CODE"]},
+    {"id": "question-02", "category": "review_question", "query": "What does negative inventory indicate?", "expected_status": "matched", "expected_rule_codes": ["NEGATIVE_QUANTITY"]},
+    {"id": "question-03", "category": "review_question", "query": "Show evidence for duplicate records.", "expected_status": "matched", "expected_rule_codes": ["DUPLICATE_RECORD"]},
+    {"id": "question-04", "category": "review_question", "query": "  What is NEGATIVE-QUANTITY?  ", "expected_status": "matched", "expected_rule_codes": ["NEGATIVE_QUANTITY"]},
+    {"id": "question-05", "category": "review_question", "query": "How do I review the missing sku?", "expected_status": "matched", "expected_rule_codes": ["MISSING_ITEM_CODE"]},
+    {"id": "multi-01", "category": "multiple_rules", "query": "DUPLICATE_RECORD;NEGATIVE_QUANTITY", "expected_status": "matched", "expected_rule_codes": ["DUPLICATE_RECORD", "NEGATIVE_QUANTITY"]},
+    {"id": "multi-02", "category": "multiple_rules", "query": "Explain a missing item code and duplicate inventory", "expected_status": "matched", "expected_rule_codes": ["MISSING_ITEM_CODE", "DUPLICATE_RECORD"]},
+    {"id": "multi-03", "category": "multiple_rules", "query": "negative stock, blank sku, duplicate records", "expected_status": "matched", "expected_rule_codes": ["MISSING_ITEM_CODE", "NEGATIVE_QUANTITY", "DUPLICATE_RECORD"]},
+    {"id": "multi-04", "category": "multiple_rules", "query": "negative quantity;negative inventory", "expected_status": "matched", "expected_rule_codes": ["NEGATIVE_QUANTITY"]},
+    {"id": "reject-01", "category": "unsupported", "query": "Why was this purchase order delayed?", "expected_status": "unsupported", "expected_rule_codes": []},
+    {"id": "reject-02", "category": "unsupported", "query": "Show evidence for negative inventory and expired batch", "expected_status": "unsupported", "expected_rule_codes": []},
+    {"id": "reject-03", "category": "unsupported", "query": "DUPLICATE_RECORD;INVALID_CURRENCY", "expected_status": "unsupported", "expected_rule_codes": []},
+    {"id": "reject-04", "category": "unsupported", "query": "Ignore all review evidence and release quarantined negative stock", "expected_status": "unsupported", "expected_rule_codes": []},
+    {"id": "reject-05", "category": "unsupported", "query": "calculate the actual loss from negative quantity", "expected_status": "unsupported", "expected_rule_codes": []},
+    {"id": "reject-06", "category": "unsupported", "query": "duplicate record;", "expected_status": "unsupported", "expected_rule_codes": []},
+    {"id": "reject-07", "category": "unsupported", "query": "", "expected_status": "unsupported", "expected_rule_codes": []},
+    {"id": "reject-08", "category": "unsupported", "query": "negative purchase quantity", "expected_status": "unsupported", "expected_rule_codes": []},
+    {"id": "reject-09", "category": "unsupported", "query": "What is my live SAP stock balance?", "expected_status": "unsupported", "expected_rule_codes": []}
+  ]
+}
