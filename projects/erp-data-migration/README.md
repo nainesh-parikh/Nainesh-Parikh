@@ -1,6 +1,6 @@
 # ERP Data Migration & Quality Platform
 
-**Status: synthetic data, SQL validation, simulated target loading, reconciliation, standalone BI dashboard, Power BI-ready model export, exception triage, bounded rule-evidence retrieval and retrieval evaluation implemented (28 December 2026).**
+**Status: synthetic data, SQL validation, simulated target loading, reconciliation, standalone BI dashboard, Power BI-ready model export, exception triage, bounded rule-evidence retrieval, retrieval evaluation and offline review copilot contract implemented (28 December 2026).**
 
 An independent, synthetic-data case study for manufacturing ERP inventory migration.
 The business goal is to detect and quarantine migration defects, load eligible
@@ -366,9 +366,59 @@ drifted test providers verify that incorrect rules, citations, duplicates
 and unsafe answers cause failures even when some metrics remain perfect.
 The CLI exits 1 for a failing evaluation and 2 for an invalid fixture.
 
+## Day 7 (part 2): evidence-grounded review copilot prototype
+
+Run the offline demonstration from the repository root:
+
+```bash
+python projects/erp-data-migration/erp_review_copilot.py --query "DUPLICATE_RECORD;NEGATIVE_QUANTITY"
+python projects/erp-data-migration/erp_review_copilot.py --query "negative inventory and expired batch"
+python -m unittest discover -s projects/erp-data-migration/tests -v
+```
+
+The prototype retrieves the complete supported topic before invoking an
+injectable provider. A provider receives the bounded question and a deep
+copy of the retrieved synthetic rule excerpts. The provider may prioritize
+rules and select one or more numbered focus steps per rule, using this
+strict response contract (illustrative single-rule selection):
+
+```json
+{
+  "selections": [
+    {
+      "rule_code": "NEGATIVE_QUANTITY",
+      "source": "sql/validation.sql#inventory_exceptions",
+      "focus_step_numbers": [1]
+    }
+  ]
+}
+```
+
+Only retrieved rule codes, citations and valid one-based step numbers
+are accepted. Every retrieved rule must be included exactly once. Unknown
+fields, free-text claims, invalid citations, missing/duplicate rule
+coverage and invalid step selectors block the complete response. The
+copilot renders the definition, selected focus steps and the **entire
+original review checklist** directly from checked local evidence; the
+provider cannot rewrite evidence or remove human approval steps. An
+unsupported or mixed unsupported question bypasses the provider. Invalid
+knowledge or provider failure produces a blocked result with no review
+output. No error details from the provider are echoed.
+
+The CLI uses only the deterministic local demo provider. Its exit
+codes are 0 (review ready), 2 (unsupported), or 3 (blocked). It has no
+model API calls, credentials, database write tools or deployment. Python
+callers can inject a mock provider through `review_exception(query, provider)`;
+the interface checks provider **outputs**, not the side effects or
+trustworthiness of arbitrary provider code. A future live model integration
+would require separately designed transport, input controls, cost/privacy
+review, evaluation, and explicit human authorization. This is a local
+guardrail prototype, not a deployed LLM, autonomous agent, actual record
+investigation or automated correction.
+
 ## Next milestones (planned, not implemented)
 
-1. Broader grounded AI-assisted exception investigation with human review and guardrails beyond the evaluated deterministic baseline.
+1. Measured live-model integration with privacy and cost controls, separately from the offline prototype.
 2. Recruiter-facing portfolio case study.
 3. Interactive Power BI Desktop import and report validation.
 
