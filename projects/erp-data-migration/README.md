@@ -1,6 +1,8 @@
 # ERP Data Migration & Quality Platform
 
-**Status: synthetic data, SQL validation, simulated target loading, reconciliation, standalone BI dashboard, Power BI-ready model export, exception triage, bounded rule-evidence retrieval, retrieval evaluation, offline review copilot contract and interactive offline demo implemented (29 December 2026).**
+**Status: synthetic data, SQL validation, simulated target loading, reconciliation, standalone BI dashboard, Power BI-ready model export, exception triage, bounded rule-evidence retrieval, retrieval evaluation, offline review copilot contract, interactive offline demo and reproducible case study implemented (29 December 2026).**
+
+**Start here:** [Recruiter-facing case study and reproducible walkthrough](CASE_STUDY.md).
 
 An independent, synthetic-data case study for manufacturing ERP inventory migration.
 The business goal is to detect and quarantine migration defects, load eligible
@@ -443,11 +445,17 @@ the tool refuses to overwrite an existing file. There is no ability to
 approve, alter, repair, load or release a record. The demo is an illustrative,
 precomputed interface, not a deployed agent or a live inference service.
 
+## Day 8 (part 2): recruiter-facing case study
+
+The [case study](CASE_STUDY.md) summarizes the business problem, architecture,
+control decisions, reproduced metrics, exact local commands and a five-minute
+walkthrough. It distinguishes simulated results from production outcomes and
+records limitations and realistic next steps.
+
 ## Next milestones (planned, not implemented)
 
 1. Measured live-model integration with privacy and cost controls, separately from the offline prototype.
-2. Recruiter-facing portfolio case study.
-3. Interactive Power BI Desktop import and report validation.
+2. Interactive Power BI Desktop import and report validation.
 
 This is a fictional simulation, not an actual migration, commercial product,
 or claim about an employer's results. The implementation and tests were
