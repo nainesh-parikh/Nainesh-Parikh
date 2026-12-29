@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>ERP Review Copilot | Offline demonstration</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172e3c; --muted: #50636d; --line: #d7e2e5;
+      --paper: #fff; --canvas: #eff4f4; --teal: #0c625b;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      line-height: 1.55;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); }
+    main { max-width: 1030px; margin: auto; padding: 32px 22px 48px; }
+    header { background: #12363e; color: #fff; border-radius: 14px; padding: clamp(24px, 5vw, 46px); }
+    h1 { margin: 0 0 12px; font-size: clamp(1.7rem, 4vw, 2.75rem); line-height: 1.12; letter-spacing: -.035em; }
+    h2 { margin: 30px 0 8px; font-size: 1.45rem; line-height: 1.2; }
+    h3 { margin: 0 0 6px; font-size: 1.05rem; }
+    h4 { margin: 18px 0 5px; font-size: .95rem; }
+    p { margin: 0 0 12px; }
+    header p { max-width: 66ch; color: #d3e7e8; }
+    .scope { font-size: .85rem; color: #a7e4da; font-weight: 650; margin-bottom: 12px; }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 20px 0 0; }
+    .metric { background: #204851; border: 1px solid #41616a; padding: 12px 14px; border-radius: 8px; }
+    .metric strong { display: block; font-size: 1.55rem; line-height: 1.2; color: #fff; }
+    .metric span { font-size: .83rem; color: #e0eeee; }
+    .boundary { padding: 14px 18px; border: 1px solid #acd1cb; border-left: 4px solid var(--teal); background: #e4f2ee; margin: 20px 0; border-radius: 7px; }
+    .intro { color: var(--muted); max-width: 81ch; }
+    .scenario { background: var(--paper); border: 1px solid var(--line); border-radius: 9px; margin: 10px 0; }
+    .scenario[open] { border-color: #8ebeb6; }
+    summary { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 16px; cursor: pointer; list-style: none; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; color: var(--teal); font-weight: 700; font-size: 1.2rem; }
+    .scenario[open] > summary::after { content: "−"; }
+    summary:focus-visible { outline: 3px solid #086d64; outline-offset: 3px; border-radius: 6px; }
+    .scenario-index { color: var(--muted); font-variant-numeric: tabular-nums; font-size: .85rem; }
+    .scenario-title { font-weight: 650; flex: 1 1 150px; }
+    .status { padding: 3px 9px; border-radius: 99px; font-size: .76rem; font-weight: 650; }
+    .review_ready { color: #175c43; background: #e1f4e9; }
+    .unsupported { color: #8a4218; background: #fff0d9; }
+    .scenario-body { border-top: 1px solid var(--line); padding: 18px; }
+    code { font: .9em ui-monospace, SFMono-Regular, Consolas, monospace; overflow-wrap: anywhere; }
+    .query { background: #f0f5f6; border-radius: 5px; padding: 10px 12px; }
+    .reason, .citation, footer { font-size: .86rem; color: var(--muted); }
+    .rule { border: 1px solid var(--line); border-radius: 8px; padding: 16px; margin: 14px 0; }
+    .rule h3 { color: var(--teal); }
+    .definition { margin-bottom: 8px; }
+    .focus { background: #eff7f5; border-radius: 5px; padding: 9px 16px 9px 36px; }
+    ol { margin: 7px 0 2px; padding-left: 23px; }
+    li { margin: 5px 0; }
+    .notice { margin: 14px 0 0; border-top: 1px solid var(--line); padding-top: 12px; font-size: .87rem; color: var(--muted); }
+    .withheld { background: #fff8ed; border-left: 4px solid #ba6a2a; padding: 12px 16px; border-radius: 5px; }
+    footer { border-top: 1px solid var(--line); padding-top: 16px; margin-top: 24px; }
+    @media (max-width: 520px) {
+      main { padding: 16px 12px 32px; }
+      header { padding: 22px 18px; }
+      .metrics { grid-template-columns: 1fr; gap: 7px; }
+      .metric { display: flex; gap: 10px; align-items: center; }
+      .metric strong { min-width: 30px; font-size: 1.2rem; }
+      summary { padding: 12px; }
+      .scenario-body, .rule { padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="scope">Synthetic migration · deterministic local provider</p>
+    <h1>ERP review copilot</h1>
+    <p>Explore how three inventory validation rules can produce source-backed investigation guidance, without changing or releasing quarantined inventory.</p>
+    <div class="metrics" aria-label="Demo coverage">
+      <div class="metric"><strong>3</strong><span>Validation rules</span></div>
+      <div class="metric"><strong>7</strong><span>Supported combinations</span></div>
+      <div class="metric"><strong>1</strong><span>Unsupported scenario</span></div>
+    </div>
+  </header>
+  <p class="boundary"><strong>Human review is mandatory.</strong> The local provider only selects focus steps from verified local rule evidence. It does not diagnose a live record, approve a disposition, or perform repairs.</p>
+  <section aria-labelledby="scenario-heading">
+    <h2 id="scenario-heading">Explore review scenarios</h2>
+    <p class="intro">Expand a scenario to inspect the query, rule definition, cited SQL source, selected focus and complete human-review checklist. Try the final scenario to see abstention when a question mixes supported and unknown topics.</p>
+    {{SCENARIOS}}
+  </section>
+  <footer>
+    <strong>Scope:</strong> Precomputed results of the existing Python copilot at build time; expanding a scenario does not run a model or submit a request. No live LLM, ERP connection, personal or employer data, external assets or network calls. Rule citations are paths inside the source repository. AI-assisted implementation under the portfolio owner's direction.
+  </footer>
+</main>
+</body>
+</html>

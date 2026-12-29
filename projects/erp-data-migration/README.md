@@ -1,6 +1,6 @@
 # ERP Data Migration & Quality Platform
 
-**Status: synthetic data, SQL validation, simulated target loading, reconciliation, standalone BI dashboard, Power BI-ready model export, exception triage, bounded rule-evidence retrieval, retrieval evaluation and offline review copilot contract implemented (28 December 2026).**
+**Status: synthetic data, SQL validation, simulated target loading, reconciliation, standalone BI dashboard, Power BI-ready model export, exception triage, bounded rule-evidence retrieval, retrieval evaluation, offline review copilot contract and interactive offline demo implemented (29 December 2026).**
 
 An independent, synthetic-data case study for manufacturing ERP inventory migration.
 The business goal is to detect and quarantine migration defects, load eligible
@@ -415,6 +415,33 @@ would require separately designed transport, input controls, cost/privacy
 review, evaluation, and explicit human authorization. This is a local
 guardrail prototype, not a deployed LLM, autonomous agent, actual record
 investigation or automated correction.
+
+## Day 8 (part 1): interactive offline copilot demo
+
+Generate a self-contained HTML file from the repository root:
+
+```bash
+python projects/erp-data-migration/build_copilot_demo.py --output /tmp/erp-review-demo.html
+python -m unittest discover -s projects/erp-data-migration/tests -v
+```
+
+Choose a fresh HTML filename in an existing directory and open it locally
+in a browser. Expand one of seven supported nonempty combinations of the
+three existing validation rule codes, or the eighth scenario (a known topic
+mixed with an unsupported topic). Results are generated at build time by
+the actual local copilot, not hardcoded example answers. Each supported
+scenario displays the query, checked rule definition, repository SQL
+citation, selected focus steps and the **complete** human-review checklist.
+The unsupported scenario displays the reason, without review steps.
+A blocked or incomplete result aborts generation rather than displaying
+a partial report.
+
+The responsive page uses native HTML disclosure controls, no JavaScript,
+external assets, model API, network transport or free-form input. Evidence
+text is HTML-escaped. The output is generated locally and not committed;
+the tool refuses to overwrite an existing file. There is no ability to
+approve, alter, repair, load or release a record. The demo is an illustrative,
+precomputed interface, not a deployed agent or a live inference service.
 
 ## Next milestones (planned, not implemented)
 
