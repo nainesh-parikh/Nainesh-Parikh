@@ -452,6 +452,33 @@ control decisions, reproduced metrics, exact local commands and a five-minute
 walkthrough. It distinguishes simulated results from production outcomes and
 records limitations and realistic next steps.
 
+## Day 9: BI semantic acceptance audit
+
+Run the new [offline acceptance audit](audit_bi_model.py) after exporting the
+four BI tables, using the same completed migration report as the independent
+reference:
+
+```bash
+python projects/erp-data-migration/audit_bi_model.py --reports-dir /tmp/erp-migration-100k --model-dir /tmp/erp-bi-model-100k --output /tmp/erp-bi-acceptance-100k.json
+python -m unittest discover -s projects/erp-data-migration/tests -v
+```
+
+The audit rejects malformed schemas, missing/duplicate/orphan keys, absent
+zero-count fact rows, mismatched site totals (including exact cents) and
+incorrect exception counts even when grand totals still reconcile. It
+generates a deterministic JSON matrix of expected measures for all sites,
+individual sites, representative multi-site selections, single/multiple
+rules and empty filter contexts. The seed-42 four-site fixtures produce
+42 scenarios each at the 1,000 and 100,000 baseline sizes; test cases also
+cover empty and fully rejected batches, weighted rates and overlapping
+exceptions (200% occurrences per quarantined row).
+
+See [the BI guide](powerbi/model.md#5-offline-acceptance-matrix-for-the-imported-csv-snapshot)
+for how to compare the values with Power BI Desktop. This is a Python
+reference audit of CSVs, not executed DAX or a deployed semantic model.
+No report artifacts are committed; the tool protects existing output
+files and reads only completed synthetic reports.
+
 ## Next milestones (planned, not implemented)
 
 1. Measured live-model integration with privacy and cost controls, separately from the offline prototype.

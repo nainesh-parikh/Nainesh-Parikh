@@ -187,5 +187,52 @@ cannot generate a new model and that repeated runs produce byte-identical
 output. Power BI import, relationships, DAX evaluation and report layout
 require separate interactive validation.
 
+## 5. Offline acceptance matrix for the imported CSV snapshot
+
+After exporting, run the independent acceptance CLI against the saved CSVs
+and the completed migration report:
+
+```bash
+python projects/erp-data-migration/audit_bi_model.py --reports-dir /tmp/erp-bi-reports --model-dir /tmp/erp-bi-model --output /tmp/erp-bi-acceptance.json
+```
+
+Omit `--output` to print the deterministic JSON to stdout. Use a fresh
+output filename; a failed validation exits nonzero and does not create an
+acceptance matrix. The audit reads the actual exported tables (not the
+exporter's in-memory model) and validates their headers, integer types,
+snapshot key mapping, unique fact grain, referential integrity and complete
+site-rule grid, including zero occurrence counts. Each site metric is
+compared in exact units and cents against the validated reconciliation;
+every site-rule count is compared against the quarantine evidence. This
+detects offsetting errors even if aggregate totals still reconcile.
+Both input directories must contain one completed migration run, without
+concurrent writers. Raw source and target inventory are not required.
+
+Use `scenarios` to cross-check a local Power BI report after import:
+
+| Scope | Expected check |
+| --- | --- |
+| `all_sites`, `all_rules` | All-site ratio of sums and exact counts, units, cents |
+| `site_<key>`, `all_rules` | Both facts respect the selected plant |
+| `first_two_sites` (when at least three sites) | Weighted multi-site percentages, not mean of site rates |
+| Any site scope with one rule, or `first_two_rules` | Rule occurrences change; migration totals and denominator stay unchanged |
+| `no_sites`, `no_rules` | Empty selections return zero additive counts; rates with zero denominator are null |
+
+For the four-site seed-42 snapshot, the 42 scenarios cover seven site
+scopes and six rule scopes. The full-batch result must match the table in
+section 4; for the 100,000 baseline, selecting a single rule gives 1,000
+occurrences while the denominator remains 3,000 quarantined records
+(33.33%). The overlap fixture yields 200.00% for all rules. Rates are
+two-decimal display strings, and JSON null means the corresponding DAX
+rate should be blank, not zero. The `no_sites` and `no_rules` cases
+model filter contexts with no matching dimension rows, not a cleared
+slicer (which normally means all values). The matrix intentionally does
+not estimate distinct quarantined records matching selected rules.
+
+This is an offline reference, **not execution of the actual DAX measures**.
+No guarantee is made about Power BI import settings, visuals, relationship
+configuration, or service deployment. Native Desktop validation remains
+a manual follow-up. Generated JSON and CSVs remain local artifacts.
+
 Further reading: [Microsoft Learn — star schema](https://learn.microsoft.com/en-us/power-bi/guidance/star-schema)
 and [DIVIDE](https://learn.microsoft.com/en-us/dax/divide-function-dax).
