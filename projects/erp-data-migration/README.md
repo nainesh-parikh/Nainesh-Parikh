@@ -1,6 +1,6 @@
 # ERP Data Migration & Quality Platform
 
-**Status: synthetic data, SQL validation, simulated target loading, reconciliation, standalone BI dashboard, Power BI-ready model export, exception triage, bounded rule-evidence retrieval, retrieval evaluation, offline review copilot contract, interactive offline demo and reproducible case study implemented (29 December 2026).**
+**Status: synthetic data, SQL validation, simulated target loading, reconciliation, standalone BI dashboard, Power BI-ready model export, exception triage, bounded rule-evidence retrieval, retrieval evaluation, offline review copilot contract, interactive offline demo and reproducible case study, offline BI semantic acceptance audit and native-model acceptance exchange implemented (31 December 2026). Native Power BI execution remains unverified.**
 
 **Start here:** [Recruiter-facing case study and reproducible walkthrough](CASE_STUDY.md).
 
@@ -478,6 +478,36 @@ for how to compare the values with Power BI Desktop. This is a Python
 reference audit of CSVs, not executed DAX or a deployed semantic model.
 No report artifacts are committed; the tool protects existing output
 files and reads only completed synthetic reports.
+
+## Day 10: Power BI acceptance query and result verifier
+
+Generate a single `EVALUATE` query against the installed Desktop measures,
+using a freshly audited snapshot (the same reports and BI model from Day 9):
+
+```bash
+python projects/erp-data-migration/powerbi_acceptance_exchange.py generate --reports-dir /tmp/erp-migration-100k --model-dir /tmp/erp-bi-model-100k --output /tmp/erp-bi-query.dax
+```
+
+Run the query yourself in DAX Query View after importing the CSVs and creating
+all documented measures and relationships. Copy the full result grid and
+save as UTF-8 tab-delimited text; then compare against the original audit:
+
+```bash
+python projects/erp-data-migration/powerbi_acceptance_exchange.py verify --reports-dir /tmp/erp-migration-100k --model-dir /tmp/erp-bi-model-100k --results /tmp/erp-bi-grid.tsv --output /tmp/erp-bi-verified.json
+python -m unittest discover -s projects/erp-data-migration/tests -v
+```
+
+See the [acceptance exchange workflow](powerbi/model.md#6-native-model-acceptance-exchange-user-run)
+for exact copying/formatting instructions. The verifier requires all 42 scopes
+for the four-site baseline, checks 714 metric cells (whole numbers exactly;
+percentages at two decimal places; BLANK distinct from zero), and rejects
+stale, malformed, incomplete, duplicate or mismatching grids. The query
+references existing measures instead of redefining them, tests rule-filter
+isolation and distinguishes cleared filters from empty matching scopes.
+The audit fingerprint helps prevent mixing snapshots, but cannot certify
+provenance. Python verifies deliberately simulated result grids, not DAX
+execution. Native Desktop validation is a user-run milestone; no generated
+query, grid, PBIX or verification report is committed.
 
 ## Next milestones (planned, not implemented)
 

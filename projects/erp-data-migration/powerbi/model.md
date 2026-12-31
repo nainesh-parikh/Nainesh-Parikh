@@ -234,5 +234,74 @@ No guarantee is made about Power BI import settings, visuals, relationship
 configuration, or service deployment. Native Desktop validation remains
 a manual follow-up. Generated JSON and CSVs remain local artifacts.
 
+## 6. Native-model acceptance exchange (user-run)
+
+Install the model and measures in sections 2–3 first. The following CLI
+creates a single read-only DAX Query View query, then verifies a grid copied
+from a local Desktop session against the offline audit. Both commands redo
+the audit on the same completed reports and four CSVs; they do not trust a
+hand-edited expected-results file.
+
+```bash
+python projects/erp-data-migration/powerbi_acceptance_exchange.py generate --reports-dir /tmp/erp-bi-reports --model-dir /tmp/erp-bi-model --output /tmp/erp-bi-query.dax
+```
+
+1. Open the **same snapshot** in Power BI Desktop and create all measures
+   from section 3. Use whole-number, unscaled formats with no separators for
+   count, unit and cents measures. Do not use the display-only EUR measures
+   as reconciliation inputs. The query checks 17 metrics, not visual layout
+   or the three display-only EUR conversions.
+2. In [DAX Query View](https://learn.microsoft.com/en-us/power-bi/transform-model/dax-query-view),
+   open a new query tab, paste the generated DAX file and select Run. Do not
+   overwrite any model measure. The generated `EVALUATE`/`UNION` query uses
+   `ROW`/`CALCULATETABLE` and references existing measures instead of defining
+   replacement formulas. All-site/all-rule scopes are unfiltered; selected
+   keys use `TREATAS` on the corresponding dimension. Empty scopes apply an
+   explicit zero-row filter rather than selecting a blank member. Neither
+   the query nor the verifier changes relationships or data.
+3. Use **Copy** in the results grid to copy the whole table, including the
+   headers. Save the original tab-delimited text directly in a UTF-8 plain
+   text file `/tmp/erp-bi-grid.tsv` (use a corresponding Windows path).
+   Do not round cells, edit them, paste through Excel, or construct expected
+   rows manually. The verifier also accepts CSV with `--format csv` if its
+   values and headers are preserved. Bracketed DAX aliases and column/row
+   reordering are supported; missing/duplicate/extra headers are not.
+4. Verify the copied results locally using:
+
+```bash
+python projects/erp-data-migration/powerbi_acceptance_exchange.py verify --reports-dir /tmp/erp-bi-reports --model-dir /tmp/erp-bi-model --results /tmp/erp-bi-grid.tsv --output /tmp/erp-bi-verified.json
+```
+
+Omit `--output` to print to stdout. Output files must not already exist.
+For each of the 42 scenarios in either seed-42 baseline, the verifier checks
+14 integer measures exactly (including signed units and cents), plus three
+rate measures formatted as two-decimal percentages using the explicit
+`en-US` format locale. A DAX BLANK rate is emitted as the literal `BLANK`,
+not `0.00%`. The query returns integers without applying a rounding or
+conversion function; the verifier rejects blank, grouped, fractional or
+scientific notation rather than silently normalizing them. If a local grid
+is formatted unexpectedly, inspect the model's formats and copy the original
+results again without changing their values. If a percentage disagrees, check
+rounding and the underlying measure before accepting it.
+
+The returned grid contains the audit fingerprint and site/rule scope labels.
+The fingerprint binds the generated query to a specific offline acceptance
+matrix and helps detect stale results; it is not a signature, nor a hash of
+the actual Power BI model. The verifier requires each expected scope exactly
+once, rejects mismatches (including changed denominators, even under a rule
+selection), and exits nonzero without a success report on any invalid input.
+A matching four-site grid reports 42 scenarios and 714 metric cells checked.
+Only a genuinely copied native result, produced from the matching model,
+can serve as evidence of actual measure execution. A successful comparison
+is not proof of the grid's origin, comprehensive equivalence of the model,
+or business readiness. Continue to inspect actual relationships, visuals,
+refresh and import behavior manually.
+
+The Python tests simulate grids from the offline audit and deliberately
+corrupt them to verify rejection behavior. They do **not** run DAX or prove
+that the generated query has been accepted by Desktop. Native execution is
+still unverified; keep generated `.dax`, grid and JSON files local. No PBIX or
+external report is produced.
+
 Further reading: [Microsoft Learn — star schema](https://learn.microsoft.com/en-us/power-bi/guidance/star-schema)
 and [DIVIDE](https://learn.microsoft.com/en-us/dax/divide-function-dax).
