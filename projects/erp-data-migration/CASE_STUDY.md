@@ -1,9 +1,8 @@
 # ERP migration analytics & guarded review copilot
 
-An independently built, synthetic-data portfolio case study by Nainesh Parikh,
+A synthetic-data portfolio case study developed under Nainesh Parikh’s direction,
 informed by experience in ERP migration, business systems and supply-chain
-analytics. Implementation, tests and documentation are AI-assisted under the
-portfolio owner's direction. No employer data, proprietary business rules,
+analytics. Implementation, tests and documentation are AI-assisted. No employer data, proprietary business rules,
 internal tooling or production outcomes are used.
 
 ## Executive summary
@@ -22,8 +21,10 @@ for the as-received source, and what should a data owner investigate next?
 rows (101,000 incoming rows after defect injection), the simulation loaded
 98,000 and quarantined 3,000. Row, signed quantity and exact-cent variances
 were zero at all four synthetic sites. The bounded retrieval benchmark passed
-24 of 24 hand-labelled cases. These are controlled synthetic results, not
-actual employer performance, independently validated production accuracy or
+24 of 24 hand-labelled cases. The later offline BI audit covers 42 filter
+scopes on each of the four-site fixtures; the result verifier was tested
+against simulated grids covering 714 metric cells per fixture. These are
+controlled synthetic results, not actual employer performance, independently validated production accuracy or
 financial savings.
 
 ## Architecture and evidence
@@ -39,6 +40,7 @@ Synthetic legacy CSV
            └── Site and total reconciliation
                     ├── Read-only HTML management dashboard
                     ├── Power BI-ready dimension/fact CSVs
+                    │        └── Offline KPI audit → DAX acceptance exchange
                     └── Prioritized exception queue
                              │  reviewer selects rule code(s)
                              ▼
@@ -56,6 +58,11 @@ The [simulated migration](migrate_inventory.py) uses the same validation rules
 on the legacy input and checks the mapped target fields, not just totals.
 The [dashboard](build_dashboard.py), [BI export](export_bi_model.py) and
 [review queue](prioritize_exceptions.py) consume completed report artifacts.
+The [BI semantic audit](audit_bi_model.py) compares the exported tables with
+the migration reports and generates expected filter-scope measures. The
+[acceptance exchange](powerbi_acceptance_exchange.py) generates a query against
+the documented Desktop measures and compares a supplied grid with a fresh
+audit; it cannot attest that DAX actually executed.
 The review queue is a manual handoff: the copilot consumes rule topics, not the
 queue, record-level inputs or live ERP credentials.
 
@@ -66,6 +73,7 @@ queue, record-level inputs or live ERP credentials.
 | Source traceability | Keep source ordinals and quarantine all records failing a rule | Reviewers can locate exceptions; there is no automated correction or release |
 | Reconciliation | Signed units and exact integer EUR cents; fail on mismatches and invalid costs, including costs in quarantined rows | Avoid silent rounding, defaulting or treating quarantine as a financial adjustment |
 | BI model | Site and rule dimensions; separate migration and exception facts | Prevent counting a multi-rule row as multiple rejected records; one completed snapshot at a time |
+| BI acceptance | Validate imported-table grain, exact values and filter-scope reference measures; generate a query and check supplied results | Detect inconsistent exports and support user-run native model checks, without claiming native execution |
 | Triage | More distinct failed rules first, then absolute stock value, then source ordinal | A transparent illustrative priority ranking, not a financial-risk score or loss forecast |
 | Evidence retrieval | Match entire bounded topics and abstain on unknown or mixed unsupported requests | Avoid fabricating rule explanations |
 | Copilot contract | Local provider chooses only verified codes, sources and allowed step indices; display every original step | The provider cannot omit the review checklist or authorize a correction |
@@ -77,7 +85,10 @@ See the [Power BI model and KPI design](powerbi/model.md),
 
 ## Measured synthetic results
 
-Reproduced 29 December 2026 using the commands below.
+Migration, dashboard, BI export and retrieval results reproduced on 29 December 2026.
+The offline BI acceptance exchange and local regression suite were verified
+at the 31 December 2026 milestone; see the
+[implementation and test evidence](https://github.com/nainesh-parikh/Nainesh-Parikh/commit/12016d4ac63d2ab069239d232946853363a3568d).
 
 | Metric | Verified local result | Interpretation |
 | --- | ---: | --- |
@@ -92,7 +103,9 @@ Reproduced 29 December 2026 using the commands below.
 | BI export | 4 site, 3 rule, 4 migration, 12 exception rows | Validated export, not a deployed Power BI report |
 | Bounded retrieval evaluation | 24/24 cases | 15 supported, 9 unsupported |
 | Unsafe non-abstention | 0/9 unsupported cases | Specific to this synthetic test set |
-| Python unit/integration suite | 84/84 tests passed | Local run, not independent CI verification |
+| Offline BI acceptance | 42 filter scopes per four-site fixture | Python reference measures for the 1,000 and 100,000 clean baselines |
+| BI result verifier | 714 metric cells per simulated result grid | Exact integer/cents, percentage and BLANK checks; not DAX execution |
+| Python unit/integration suite (31 December milestone) | 105/105 tests passed | Local run, including nine exchange tests; not independent CI verification |
 
 Exact reconciliation (cent values are deliberately fictional):
 
@@ -124,6 +137,8 @@ python "$project/prioritize_exceptions.py" --reports-dir "$work/migration" --out
 python "$project/evaluate_retrieval.py" > "$work/retrieval_evaluation.json"
 python "$project/erp_review_copilot.py" --query "DUPLICATE_RECORD;NEGATIVE_QUANTITY" > "$work/copilot_review.json"
 python "$project/build_copilot_demo.py" --output "$work/copilot.html"
+python "$project/audit_bi_model.py" --reports-dir "$work/migration" --model-dir "$work/bi" --output "$work/bi_acceptance.json"
+python "$project/powerbi_acceptance_exchange.py" generate --reports-dir "$work/migration" --model-dir "$work/bi" --output "$work/acceptance_query.dax"
 python -m unittest discover -s "$project/tests" -v
 printf 'Artifacts: %s\n' "$work"
 ```
@@ -146,9 +161,12 @@ test "$rc" -eq 2
    and duplicate record. Check the SQL citation, selected focus and complete
    original checklists. Then inspect the mixed unsupported scenario to see
    how evidence is withheld. The HTML is precomputed, not live inference.
-4. Verify `retrieval_evaluation.json` and the test suite. For BI, use the
-   validated CSVs and [model guide](powerbi/model.md); relationships, DAX and
-   visuals still need testing in Power BI Desktop.
+4. Verify `retrieval_evaluation.json` and the test suite. Inspect the offline
+   `bi_acceptance.json` and generated `acceptance_query.dax`. To test the
+   installed measures yourself, import the validated CSVs and follow the
+   [native acceptance exchange guide](powerbi/model.md#6-native-model-acceptance-exchange-user-run).
+   The query and expected values alone do not validate native DAX, relationships
+   or visuals.
 
 The generated demo passed structural, evidence-integrity, escaping,
 determinism and offline-resource tests. Interactive rendering in a real
