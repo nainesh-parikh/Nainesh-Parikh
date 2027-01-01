@@ -1,14 +1,64 @@
 # ERP Data Migration & Quality Platform
 
-**Status: synthetic data, SQL validation, simulated target loading, reconciliation, standalone BI dashboard, Power BI-ready model export, exception triage, bounded rule-evidence retrieval, retrieval evaluation, offline review copilot contract, interactive offline demo and reproducible case study, offline BI semantic acceptance audit and native-model acceptance exchange implemented (31 December 2026). Native Power BI execution remains unverified.**
+**Status: synthetic data, SQL validation, simulated target loading, reconciliation, standalone BI dashboard, Power BI-ready model export, exception triage, bounded rule-evidence retrieval, retrieval evaluation, offline review copilot contract, interactive offline demo and reproducible case study, offline BI semantic acceptance audit and native-model acceptance exchange implemented (31 December 2026); one-command offline evidence bundle added (1 January 2027). Native Power BI execution remains unverified.**
 
-**Start here:** [Recruiter-facing case study and reproducible walkthrough](CASE_STUDY.md).
+**Start here:** [Recruiter-facing case study and reproducible walkthrough](CASE_STUDY.md) or generate the [one-command demo bundle](#one-command-reproducible-evidence-bundle).
 
 An independent, synthetic-data case study for manufacturing ERP inventory migration.
 The business goal is to detect and quarantine migration defects, load eligible
 rows into a simulated target schema, reconcile quantities and valuations,
 and present their status in an offline management dashboard and BI-ready analytical model. It does not contain
 Flex records, proprietary mappings, internal code, or live ERP connectivity.
+
+## One-command reproducible evidence bundle
+
+From the repository root, using Python 3.10+ and its standard library:
+
+```bash
+python projects/erp-data-migration/run_demo.py --rows 1000 --seed 42 --output-dir /tmp/erp-demo-1000
+python -m unittest discover -s projects/erp-data-migration/tests -v
+```
+
+Choose a new **nonexistent** output directory under an existing parent (use a
+local temporary folder on Windows). Use `--rows 100000` and a different fresh
+path for the larger fixture; the minimum baseline is three rows. The runner
+calls the existing fixture, independent SQL validation, simulated migration,
+dashboard, BI export, triage, retrieval evaluation, guarded local copilot and
+HTML demo components. It audits the BI export and generates a read-only DAX
+acceptance query, without executing DAX or fabricating a native result grid.
+
+| Open this in the generated directory | What it demonstrates |
+| --- | --- |
+| `dashboard.html` | Management KPIs and site-level reconciliation |
+| `migration/migration_summary.json` | Exact row, signed-unit and cent controls |
+| `review_queue.csv` | Human-review prioritization |
+| `copilot.html` | Offline examples with grounded evidence and abstention |
+| `retrieval_evaluation.json` | Actual fixed-fixture retrieval test results |
+| `bi_acceptance.json`, `acceptance_query.dax` | Offline acceptance values and user-run native-model query |
+| `evidence_manifest.json` | Parameters, actual metrics and relative artifact paths with SHA-256 hashes and byte counts |
+
+The manifest is generated from actual outputs, not static benchmark values.
+The runner compares exact synthetic oracle keys with SQL exceptions and
+cross-checks validation, migration, dashboard, BI and triage populations or
+rule totals before publishing. Retrieval evaluation must pass, the supported
+copilot must return checked review evidence, and the unsupported example
+must abstain. A freshly audited BI export supplies the query and expected
+scenario/metric-cell counts; native execution is explicitly `not_run`.
+The manifest indexes every generated file except itself. For the same seed
+and row count, the bundle is deterministic within the same implementation
+and environment, independent of output location.
+
+All processing occurs in disposable sibling staging. An existing output
+(including symlinks) is never overwritten. After successful processing,
+publication reserves a fresh directory exclusively and copies each artifact
+without overwriting; the manifest is written last. Ordinary failures remove
+staging and any files created during publication. Publication is not an
+atomic directory transaction: wait for a successfully completed run and
+manifest before reading, and do not write into the destination during creation.
+An abruptly killed process can leave incomplete output; choose a fresh path
+rather than trusting a partial directory. No generated bundle, credentials,
+network calls, native BI results or employer data are committed by the runner.
+Test results are reported separately by the unit/integration suite.
 
 ## Day 1: reproducible test data
 
