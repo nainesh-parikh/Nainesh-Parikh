@@ -77,6 +77,7 @@ I am developing a new portfolio of independently reproducible enterprise case st
 
 - **MSc Business Analytics**, University College Cork — expected September 2027
 - **BE Computer Engineering**, Savitribai Phule Pune University
+- **SAP Certified – Joule Studio Developer** — January 2027 ([Credly credential](https://www.credly.com/badges/9b1cf6c4-33ad-4f72-80d3-005865dd94b0/public_url))
 - Oracle Cloud Infrastructure 2025 Certified Foundations Associate
 - Oracle Certified AI Foundations Associate 2025
 - McKinsey.org Forward — online learning program completion (December 2026; non-accredited professional development)
