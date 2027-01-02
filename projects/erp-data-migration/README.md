@@ -1,6 +1,6 @@
 # ERP Data Migration & Quality Platform
 
-**Status: synthetic data, SQL validation, simulated target loading, reconciliation, standalone BI dashboard, Power BI-ready model export, exception triage, bounded rule-evidence retrieval, retrieval evaluation, offline review copilot contract, interactive offline demo and reproducible case study, offline BI semantic acceptance audit and native-model acceptance exchange implemented (31 December 2026); one-command offline evidence bundle added (1 January 2027). Native Power BI execution remains unverified.**
+**Status: synthetic data, SQL validation, simulated target loading, reconciliation, standalone BI dashboard, Power BI-ready model export, exception triage, bounded rule-evidence retrieval, retrieval evaluation, offline review copilot contract, interactive offline demo and reproducible case study, offline BI semantic acceptance audit and native-model acceptance exchange implemented (31 December 2026); one-command offline evidence bundle added (1 January 2027); independent bundle integrity verifier implemented (2 January 2027). Native Power BI execution remains unverified.**
 
 **Start here:** [Recruiter-facing case study and reproducible walkthrough](CASE_STUDY.md) or generate the [one-command demo bundle](#one-command-reproducible-evidence-bundle).
 
@@ -16,6 +16,7 @@ From the repository root, using Python 3.10+ and its standard library:
 
 ```bash
 python projects/erp-data-migration/run_demo.py --rows 1000 --seed 42 --output-dir /tmp/erp-demo-1000
+python projects/erp-data-migration/verify_demo.py --bundle-dir /tmp/erp-demo-1000
 python -m unittest discover -s projects/erp-data-migration/tests -v
 ```
 
@@ -59,6 +60,22 @@ An abruptly killed process can leave incomplete output; choose a fresh path
 rather than trusting a partial directory. No generated bundle, credentials,
 network calls, native BI results or employer data are committed by the runner.
 Test results are reported separately by the unit/integration suite.
+
+### Independently check a received bundle
+
+Run the verifier above against an existing, completed bundle without
+regenerating anything or importing the demo runner. It checks the completed
+version-1 manifest, unique canonical relative paths, file inventory, byte
+counts and streaming SHA-256 hashes. Missing or extra files, changed bytes,
+invalid manifests, symlinks and special files fail with a nonzero exit code.
+A successful command reports the actual verified artifact and byte counts
+as JSON; it does not create or alter any files. Empty directories are ignored.
+
+This is an integrity check against an **unsigned** manifest, not proof of
+authorship or business correctness: someone who replaces both the files and
+their manifest could pass the check. It assumes a stable local directory
+(no concurrent writes) and does not execute Power BI DAX or claim native
+execution. Keep an independently trusted manifest for stronger provenance.
 
 ## Day 1: reproducible test data
 
